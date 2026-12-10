@@ -1,5 +1,5 @@
 // Local, infinite exercise generator built on the app's conjugation engine and verb bank.
-import { MODULES, type TenseKey, type ModalKey } from "@/src/data/curriculum";
+import { BAT_NOTE_ONLY, MODULES, type TenseKey, type ModalKey } from "@/src/data/curriculum";
 import { VERBS, type Verb } from "@/src/data/verbs";
 import { PERSONS, conjugate, joinSegments, type Form, type Person } from "@/src/logic/conjugate";
 
@@ -125,7 +125,7 @@ function passive(keys: TenseKey[], kind: ExerciseKind): Exercise {
 }
 
 function batModal(kind: ExerciseKind): Exercise {
-  const modals = MODULES.bat.modals.map((m) => m.key as ModalKey);
+  const modals = MODULES.bat.modals.map((m) => m.key as ModalKey).filter((k) => !BAT_NOTE_ONLY.includes(k));
   const key = pick(modals);
   const ex = fromConjugation({
     module: "bat", mode: "modal", key, verb: pick(M1), person: pick(PERSONS), form: pick(FORMS),
@@ -189,6 +189,13 @@ function gerundOrAint(kind: ExerciseKind): Exercise {
   };
 }
 
+// Verbs that read naturally in a passive sentence ("I was warned", "I was led"…).
+const PASSIVE_OK = new Set([
+  "warn", "lead", "bless", "bear", "award", "promote", "remember", "break", "explain", "invite", "help", "hire",
+  "arrest", "attack", "rescue", "save", "teach", "tell", "ask", "pay", "send", "give", "call", "love", "hate",
+  "hurt", "kill", "catch", "find", "forget", "see", "hear", "feed", "keep", "push", "thank", "touch", "visit", "watch",
+]);
+
 function verbForms(kind: ExerciseKind): Exercise {
   const v = pick(M1);
   const ing = ingForm(v.en);
@@ -200,14 +207,30 @@ function verbForms(kind: ExerciseKind): Exercise {
   if (kind === "say") {
     return { id: nextId(), kind, tag, instruction: "Escucha y repite las 4 formas", target: forms, hint: v.es, answer: forms, accepted: [forms], full: forms, note };
   }
-  const which = pick(["past", "pp", "ing"] as const);
-  const label = which === "past" ? "Simple past" : which === "pp" ? "Past participle" : "Forma -ing";
+  const which = pick(["past", "pp", "pp", "ing"] as const);
+  const label = which === "past" ? "Pasado Simple (simple past)" : which === "pp" ? "Pasado Participio (past participle)" : "Forma -ing (gerundio)";
   const answer = which === "past" ? v.past.split(" / ")[0] : which === "pp" ? v.pp : ing;
   const options = shuffle(uniq([answer, v.en, v.past.split(" / ")[0], v.pp, ing, `${v.en}ed`])).filter((o) => o !== answer).slice(0, 3);
+  // Blank exactly the requested slot (past and participle can be identical, e.g. stopped).
+  const slots = [v.en, v.past, v.pp, ing];
+  slots[which === "past" ? 1 : which === "pp" ? 2 : 3] = "___";
+  const common = { id: nextId(), kind, tag, blankLabel: label, answer, options: shuffle([answer, ...options]), note };
+  // Half of the participle exercises use a passive sentence: "I was warned." / "Yo fui advertido."
+  if (which === "pp" && PASSIVE_OK.has(v.en) && Math.random() < 0.7) {
+    const person = pick(PERSONS);
+    const key = pick(["present", "past"] as const);
+    const c = conjugate({ module: "passive", mode: "tense", key, verb: v, person, form: "affirmative" });
+    return {
+      ...common, instruction: `Escribe el Pasado Participio del verbo “${v.en}” (${v.es}) para completar la voz pasiva`,
+      before: `${joinSegments(c.en.slice(0, -1))} `,
+      after: ".", accepted: [answer], hint: c.es, full: c.enFull,
+      note: `Voz pasiva: to be + Pasado Participio. ${v.en} → ${v.pp} (${v.esPp}).`,
+    };
+  }
   return {
-    id: nextId(), kind, tag, instruction: `Escribe el ${label.toLowerCase()} del verbo “${v.en}” (${v.es})`, blankLabel: label, before: `${v.en} → `, after: "",
-    answer, accepted: v.past.includes(" / ") && which === "past" ? v.past.split(" / ") : [answer],
-    options: shuffle([answer, ...options]), hint: forms.replace(answer, "___"), full: forms, note,
+    ...common, instruction: `Escribe el ${label} del verbo “${v.en}” (${v.es})`, before: `${v.en} → `, after: "",
+    accepted: v.past.includes(" / ") && which === "past" ? v.past.split(" / ") : [answer],
+    hint: slots.join(", "), full: forms,
   };
 }
 
@@ -215,6 +238,10 @@ const KEY_EXAMPLES: Exercise[] = [
   ["The ball is played by the child.", "La pelota es jugada por el niño.", "Mm1.AA"],
   ["I was born.", "Yo nací.", "Mm2.AA"],
   ["I have been promoted.", "Yo he sido promovido.", "Mm3.AA"],
+  ["I was warned.", "Yo fui advertido.", "Mm2.AA"],
+  ["I was led.", "Yo fui guiado.", "Mm2.AA"],
+  ["I am blessed.", "Yo soy bendecido.", "Mm1.AA"],
+  ["I was awarded.", "Yo fui premiado.", "Mm2.AA"],
   ["She is being loved.", "Ella está siendo amada.", "Mm5.AB"],
   ["I have been able to cut.", "Yo he sido capaz de cortar.", "MM4.B"],
   ["Running is good for health.", "Correr es bueno para la salud.", "Gerundio"],

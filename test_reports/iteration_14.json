@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only test (client-side app) at 390x844 on the preview URL, plus a node unit harness that runs the real generator.ts and evaluate.ts (40k drill exercises). 1) /practice/pv-mm1aa and /practice/pv-mm2aa: searching bless, born, lead, warn, award, promote, explain, remember and break finds exactly one verb-option each ('born' matches verb-option-bear through the past participle). pv-mm1aa + bless gives 'I am blessed.' / 'Yo soy bendecido.'. pv-mm2aa + lead gives 'I was led.' / 'Yo fui guiado.', warn gives 'I was warned.' / 'Yo fui advertido.', and We + lead gives 'We were led.' / 'Nosotros fuimos guiados.'. The negative and question forms are correct for all 9 verbs, and break uses broken. 2) /practice/bat-mm1b: options are can, could, may, must, shall, will, might, gonna, wanna, should, would, and May is the default with normal cards. Tapping option-can or option-could, or dragging the carousel, shows can-could-note with the title, the answer and can-could-form-0..3 (I can do it / I am able to do it / I was able to do it / I could do it). It hides generate-button, verb-selector-button and card-affirmative/negative/question. Switching back to may or will brings the cards and Generar back. 3) /drill topic-verbs: every participle exercise says 'Pasado Participio' in the instruction and in exercise-blank-label 'Pasado Participio (past participle)'. stop gives the hint 'stop, stopped, ___, stopping' for the participle and 'stop, ___, stopped, stopping' for the past (0 wrong slots in 20k). The correct participle, typed or chosen, gets ¡Correcto! in the UI (8/8) and in the harness (20k/20k). In the passive variant the full sentence is also accepted, and 'I was ___.' with warn gives warned / 'Yo fui advertido.'. A wrong typed answer gets 'Inténtalo de nuevo'. 4) BAT modal drill: 0 can/could exercises in 20k (only may, must, shall, will, might, gonna, wanna, should, would), and the 'all' topic has 0 can/could MM1.B exercises. Main issue: the passive drill variant picks any M1 verb, including intransitive ones, so it teaches ungrammatical English as correct ('They were happened.', 'You were arrived.', 'I am rained.'). TTS cannot be checked in headless Chromium: expo-speech has no voices there, so every speak button errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CAN/COULD note speak button error state", "issue": "When speech fails, the long error text 'No se pudo reproducir. Toca para reintentar.' renders inside the note row next to the button. It squeezes the text column, so 'I can do it.' wraps to 2–3 lines. Put the error text below the row or limit its width.", "testID": "speak-note-0-error", "priority": "low"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "drill (passive variant)", "issues": ["The blank renders as ' ___ ' with padding spaces, so the sentence reads 'They were  ___ .', with a double space and a space before the period. This is cosmetic and existed before."]}
+    ],
+    "react_native_issues": [
+      {"component": "expo-speech TTS", "issue": "All audio uses expo-speech, the on-device OS voice. The environment's command guard says this is discouraged (robotic voices) and recommends backend OpenAI TTS played with expo-audio. In headless web every speak-* button errors because the browser has no voices. Reference: /app/frontend/src/utils/tts.ts:1"}
+    ]
+  },
+  "test_report_links": ["/app/tests/gen_unit_test.js", "/app/frontend/.screenshots/bat_can.png", "/app/frontend/.screenshots/drill_passive.png"],
+  "action_items": [
+    "MEDIUM: verbForms passive variant (generator.ts:212-221) uses any M1 verb, so it produces ungrammatical passives marked correct: 'They were happened', 'You were arrived', 'She was shone', 'I am rained'. Intransitive M1 verbs include apologise, arrive, climb, come, die, fall, go, happen, lie, rain, run, sit, sleep, survive, swim, wait and walk. Add a 'transitive' flag or exclude list, or limit the passive variant to a curated list (warn, lead, bless, bear, award, promote, remember, break, explain, ...).",
+    "LOW: The Spanish for bear/born in practice reads 'Yo soy nacido' / 'Yo fui nacido', while the drill key example says 'Yo nací.'. Consider a special Spanish rendering for bear: nací / nacido. 'Yo soy roto' (break) is also awkward but acceptable.",
+    "LOW: Move the speak error text in the can/could note rows below the row so the English form does not wrap.",
+    "INFO: /app/frontend/.env and /app/backend/.env are both missing (EXPO_PUBLIC_BACKEND_URL / MONGO_URL). The app is fully client-side, but the protected env keys are absent. app.json extra.backendUrl points to english-verbs-lab--35to5qat, not the current preview host."
+  ],
+  "critical_code_review_comments": [
+    "generator.ts: the options distractor `${v.en}ed` creates odd forms like 'arriveed' or 'stoped'. Acceptable as distractors.",
+    "practice/[id].tsx: the isNoteOnly / firstReal / initialOpt logic is correct, and BAT_NOTE_ONLY drives both the UI and batModal filtering (single source of truth)."
+  ],
+  "updated_files": ["/app/tests/gen_unit_test.js (new test harness only, no app code changed)"],
+  "success_rate": {"backend": "N/A", "frontend": "95% (all requested flows pass; content issue with intransitive passives)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `cd /app/tests && node gen_unit_test.js`. It transpiles generator.ts with the frontend's typescript and checks the participle slots and labels, that answers are accepted, the passive context and that BAT has no can/could. Verb option testIDs are verb-option-{en} (born -> verb-option-bear). Drill has mode-fill to skip say exercises. TTS is expo-speech and always errors in headless Chromium."
+}

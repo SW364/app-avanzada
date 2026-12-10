@@ -81,3 +81,11 @@ Implement the data structure and conjugation modules for: 1) VOZ PASIVA (M1.A mo
 - P1: Continuous chapters for Voz Pasiva (Mm5–8.AB: being / been being)
 - P1: BAT appendices (gerund, "Ain't"); the 160-verb list from the BAT manual
 - P2: Microphone / pronunciation practice, random exercises, progress tracking
+
+## Update (Dec 2026) — Voz Pasiva verbs, BAT Can/Could note, Pasado Participio drill
+- Added to M1 catalog (used by all Voz Pasiva/BAT screens): award, bear/born, bless/blessed, explain, lead/led, promote (warn, remember, break already present). "I was born" → "Yo nací".
+- BAT MM1.B: Can & Could in auxiliary selector; selecting them shows only an explanatory note (no "can be able to") with correct forms + audio; Generate/cards hidden.
+- Drill: participle exercises say "Pasado Participio (past participle)"; hint blanks the correct slot; new passive-context variant ("I was ___." → warned) limited to transitive verbs.
+- Installed missing expo-speech-recognition dependency (was referenced in app.json but missing in package.json).
+## Backlog
+- P2: Natural Spanish for other special passives (e.g., "fui nacido" in other tenses).

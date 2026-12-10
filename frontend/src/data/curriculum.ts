@@ -118,7 +118,7 @@ export const MODULES: Record<ModuleId, LearningModule> = {
         formula: "To be + able to + Verbo",
       },
     ],
-    modals: pick(["may", "must", "shall", "will", "might", "gonna", "wanna", "should", "would"]),
+    modals: pick(["can", "could", "may", "must", "shall", "will", "might", "gonna", "wanna", "should", "would"]),
     chapters: [
       { key: "present", cap: "Capítulo 2", manualCode: "MM2.B", title: "Presente", formula: "Am / Is / Are + able to + Verbo en Infinitivo", tone: "present" },
       { key: "past", cap: "Capítulo 3", manualCode: "MM3.B", title: "Pasado", formula: "Was / Were + able to + Verbo en Infinitivo", tone: "past" },
@@ -126,6 +126,20 @@ export const MODULES: Record<ModuleId, LearningModule> = {
       { key: "pastPerfect", cap: "Capítulo 5", manualCode: "MM5.B", title: "Pasado Perfecto", formula: "Had been + able to + Verbo en Infinitivo", tone: "past" },
     ],
   },
+};
+
+// In BAT, Can / Could are shown only as a grammar note (never "can be able to").
+export const BAT_NOTE_ONLY: string[] = ["can", "could"];
+
+export const CAN_COULD_NOTE = {
+  title: "¿Es correcto decir “I can be able to do it” o “I could be able to do it”?",
+  answer: "No, no es correcto. Estás mezclando dos formas de expresar “poder” o “ser capaz” que ya cumplen la misma función en esa posición.",
+  forms: [
+    { label: "Presente (la más natural)", en: "I can do it.", es: "Puedo hacerlo." },
+    { label: "Presente (más formal o enfática)", en: "I am able to do it.", es: "Soy capaz de hacerlo." },
+    { label: "Pasado", en: "I was able to do it.", es: "Logré / pude hacerlo." },
+    { label: "Pasado", en: "I could do it.", es: "Pude hacerlo." },
+  ],
 };
 
 export function isModuleId(id: unknown): id is ModuleId {

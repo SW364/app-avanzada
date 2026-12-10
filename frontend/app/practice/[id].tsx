@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import DragCarousel from "@/src/components/DragCarousel";
 import { useLanguage } from "@/src/context/LanguageContext";
-import { MODULES } from "@/src/data/curriculum";
+import { BAT_NOTE_ONLY, CAN_COULD_NOTE, MODULES } from "@/src/data/curriculum";
 import { findPractice } from "@/src/data/practice";
 import { VERBS, VERB_GROUPS, findVerb, type Verb } from "@/src/data/verbs";
 import { PERSONS, conjugate, type Conjugation, type Form, type Segment } from "@/src/logic/conjugate";
@@ -34,7 +34,9 @@ export default function PracticeScreen() {
   const options = isModal
     ? m.modals.map((o) => ({ key: o.key, label: o.label, formula: m.sections[0].formula.replace("Modal", o.label), code: practice.code }))
     : m.chapters.map((c) => ({ key: c.key, label: c.title, formula: c.formula, code: practice.module === "bat" ? c.manualCode : practice.code }));
-  const initialOpt = Math.max(options.findIndex((o) => o.key === practice.initialKey), 0);
+  const isNoteOnly = (i: number) => practice.module === "bat" && isModal && BAT_NOTE_ONLY.includes(options[i].key);
+  const firstReal = Math.max(options.findIndex((_, i) => !isNoteOnly(i)), 0);
+  const initialOpt = practice.initialKey ? Math.max(options.findIndex((o) => o.key === practice.initialKey), 0) : firstReal;
 
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -172,9 +174,37 @@ export default function PracticeScreen() {
               </View>
             )}
           />
-          <Text style={styles.formula} testID="option-formula">{options[opt].formula}</Text>
+          <Text style={styles.formula} testID="option-formula">
+            {isNoteOnly(opt) ? `${options[opt].label}: solo nota gramatical (sin “be able to”)` : options[opt].formula}
+          </Text>
         </View>
         )}
+
+        {isNoteOnly(opt) ? (
+        <View style={[styles.card, styles.noteCard]} testID="can-could-note">
+          <View style={[styles.tag, styles.tagStart, { backgroundColor: colors.orangeBg }]}>
+            <Text style={[styles.tagText, { color: colors.orange }]}>{`NOTA · ${options[opt].label.toUpperCase()}`}</Text>
+          </View>
+          <Text style={styles.noteTitle} testID="can-could-note-title">{CAN_COULD_NOTE.title}</Text>
+          <Text style={styles.noteAnswer} testID="can-could-note-answer">{CAN_COULD_NOTE.answer}</Text>
+          <Text style={styles.noteSub}>Formas correctas según lo que quieras decir</Text>
+          {CAN_COULD_NOTE.forms.map((f, i) => {
+            const sid = `note-${i}`;
+            const status = speech.id === sid ? speech.status : "idle";
+            return (
+              <View key={sid} style={styles.noteRow} testID={`can-could-form-${i}`}>
+                <View style={styles.flex}>
+                  <Text style={styles.noteLabel}>{f.label}</Text>
+                  <Text style={styles.noteEn}>{f.en}</Text>
+                  <Text style={styles.noteEs}>{f.es}</Text>
+                </View>
+                <SpeakButton testID={`speak-note-${i}`} status={status} color={colors.question} bg={colors.questionBg}
+                  onPress={() => (speech.id === sid && speech.status === "playing" ? stopSpeech() : speak(f.en, sid))} small />
+              </View>
+            );
+          })}
+        </View>
+        ) : (<>
 
         {/* Verb selector */}
         <View style={styles.panel}>
@@ -238,6 +268,7 @@ export default function PracticeScreen() {
             </View>
           </View>
         </View>
+        </>)}
       </ScrollView>
 
       {/* Verb list modal */}
@@ -374,7 +405,7 @@ const useStyles = makeStyles((c) => {
     speakWrapSm: { alignItems: "flex-start" },
     speakBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
     speakPressed: { transform: [{ scale: 0.92 }] },
-    speakError: { fontFamily: fonts.semibold, fontSize: 11, color: c.negative },
+    speakError: { fontFamily: fonts.semibold, fontSize: 11, color: c.negative, maxWidth: 140 },
     cardHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%" },
     statusCircle: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
     statusCircleSm: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
@@ -408,6 +439,14 @@ const useStyles = makeStyles((c) => {
     verbChipText: { fontFamily: fonts.bold, fontSize: 14, color: c.ink, textAlign: "center" },
     verbChipSub: { fontFamily: fonts.semibold, fontSize: 11, color: c.inkSoft, textAlign: "center" },
     verbChipTextActive: { color: c.onBrand },
+    noteCard: { gap: 6 },
+    noteTitle: { fontFamily: fonts.extrabold, fontSize: 16, color: c.ink, marginTop: spacing.sm },
+    noteAnswer: { fontFamily: fonts.semibold, fontSize: 14, color: c.negative },
+    noteSub: { fontFamily: fonts.extrabold, fontSize: 15, color: c.ink, marginTop: spacing.sm },
+    noteRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: c.surfaceTertiary, borderRadius: radius.md, padding: spacing.sm },
+    noteLabel: { fontFamily: fonts.bold, fontSize: 12, color: c.inkSoft },
+    noteEn: { fontFamily: fonts.extrabold, fontSize: 16, color: c.affirmative },
+    noteEs: { fontFamily: fonts.semibold, fontStyle: "italic", fontSize: 13, color: c.inkSoft },
     empty: { fontFamily: fonts.semibold, color: c.inkSoft, textAlign: "center", padding: spacing.lg },
   };
 });

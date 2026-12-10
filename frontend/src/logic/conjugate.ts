@@ -192,7 +192,10 @@ export function conjugate({ module, mode, key, verb, person, form }: ConjugateIn
     : agreeParticiple(verb.esPp, person);
 
   let es: string;
-  if (mode === "tense") {
+  if (!isBat && verb.en === "bear" && key === "past") {
+    // "I was born" = "Yo nací" (natural Spanish, not "fui nacido")
+    es = buildSpanish([["nací", "naciste", "nació", "nacimos", "nacieron"][person.slot]], "", person, form, false).replace(/\s+([?]|$)/, "$1");
+  } else if (mode === "tense") {
     es = buildSpanish(ES_TENSE[key as TenseKey][person.slot], complement, person, form, false);
   } else {
     const m = ES_MODAL[key as ModalKey];
