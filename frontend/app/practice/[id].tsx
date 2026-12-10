@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import DragCarousel from "@/src/components/DragCarousel";
 import { useLanguage } from "@/src/context/LanguageContext";
-import { BAT_NOTE_ONLY, CAN_COULD_NOTE, MODULES } from "@/src/data/curriculum";
+import { BAT_NOTE_ONLY, CAN_COULD_NOTES, MODULES } from "@/src/data/curriculum";
 import { findPractice } from "@/src/data/practice";
 import { VERBS, VERB_GROUPS, findVerb, type Verb } from "@/src/data/verbs";
 import { PERSONS, conjugate, type Conjugation, type Form, type Segment } from "@/src/logic/conjugate";
@@ -185,10 +185,10 @@ export default function PracticeScreen() {
           <View style={[styles.tag, styles.tagStart, { backgroundColor: colors.orangeBg }]}>
             <Text style={[styles.tagText, { color: colors.orange }]}>{`NOTA · ${options[opt].label.toUpperCase()}`}</Text>
           </View>
-          <Text style={styles.noteTitle} testID="can-could-note-title">{CAN_COULD_NOTE.title}</Text>
-          <Text style={styles.noteAnswer} testID="can-could-note-answer">{CAN_COULD_NOTE.answer}</Text>
+          <Text style={styles.noteTitle} testID="can-could-note-title">{CAN_COULD_NOTES[options[opt].key as "can" | "could"].title}</Text>
+          <Text style={styles.noteAnswer} testID="can-could-note-answer">{CAN_COULD_NOTES[options[opt].key as "can" | "could"].answer}</Text>
           <Text style={styles.noteSub}>Formas correctas según lo que quieras decir</Text>
-          {CAN_COULD_NOTE.forms.map((f, i) => {
+          {CAN_COULD_NOTES[options[opt].key as "can" | "could"].forms.map((f, i) => {
             const sid = `note-${i}`;
             const status = speech.id === sid ? speech.status : "idle";
             return (

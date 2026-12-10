@@ -131,15 +131,26 @@ export const MODULES: Record<ModuleId, LearningModule> = {
 // In BAT, Can / Could are shown only as a grammar note (never "can be able to").
 export const BAT_NOTE_ONLY: string[] = ["can", "could"];
 
-export const CAN_COULD_NOTE = {
-  title: "¿Es correcto decir “I can be able to do it” o “I could be able to do it”?",
-  answer: "No, no es correcto. Estás mezclando dos formas de expresar “poder” o “ser capaz” que ya cumplen la misma función en esa posición.",
-  forms: [
-    { label: "Presente (la más natural)", en: "I can do it.", es: "Puedo hacerlo." },
-    { label: "Presente (más formal o enfática)", en: "I am able to do it.", es: "Soy capaz de hacerlo." },
-    { label: "Pasado", en: "I was able to do it.", es: "Logré / pude hacerlo." },
-    { label: "Pasado", en: "I could do it.", es: "Pude hacerlo." },
-  ],
+type NoteForm = { label: string; en: string; es: string };
+const MIX = "Estás mezclando dos formas de expresar “poder” o “ser capaz” que ya cumplen la misma función en esa posición.";
+
+export const CAN_COULD_NOTES: Record<"can" | "could", { title: string; answer: string; forms: NoteForm[] }> = {
+  can: {
+    title: "¿Es correcto decir “I can be able to do it”?",
+    answer: `No, no es correcto decir “I can be able to do it”. ${MIX}`,
+    forms: [
+      { label: "Presente (la más natural)", en: "I can do it.", es: "Puedo hacerlo." },
+      { label: "Presente (más formal o enfática)", en: "I am able to do it.", es: "Soy capaz de hacerlo." },
+    ],
+  },
+  could: {
+    title: "¿Es correcto decir “I could be able to do it”?",
+    answer: `No, no es correcto decir “I could be able to do it”. ${MIX}`,
+    forms: [
+      { label: "Pasado", en: "I could do it.", es: "Pude hacerlo." },
+      { label: "Pasado", en: "I was able to do it.", es: "Logré / pude hacerlo." },
+    ],
+  },
 };
 
 export function isModuleId(id: unknown): id is ModuleId {
